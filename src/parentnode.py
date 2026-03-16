@@ -7,15 +7,7 @@ class ParentNode(HTMLNode):
     def to_html(self):
         if self.tag is None:
             raise ValueError("ParentNode must have a tag")
-
         if self.children is None:
             raise ValueError("ParentNode must have children")
-
-        children_html = ""
-
-        for child in self.children:
-            children_html += child.to_html()
-
-        props = self.props_to_html()
-
-        return f"<{self.tag}{props}>{children_html}</{self.tag}>"
+        children_html = "".join(child.to_html() for child in self.children)
+        return f"<{self.tag}{self.props_to_html()}>{children_html}</{self.tag}>"
