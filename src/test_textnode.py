@@ -113,5 +113,75 @@ class TestTextNodeToHTMLNode(unittest.TestCase):
         self.assertEqual(html_node.value, "This is bold")
 
 
+
+from inline import split_nodes_delimiter
+
+class TestSplitNodesDelimiter(unittest.TestCase):
+
+    def test_code_block(self):
+        node = TextNode("This is text with a `code block` word", TextType.TEXT)
+        result = split_nodes_delimiter([node], "`", TextType.CODE)
+        self.assertEqual(result, [
+            TextNode("This is text with a ", TextType.TEXT),
+            TextNode("code block", TextType.CODE),
+            TextNode(" word", TextType.TEXT),
+        ])
+
+    def test_bold(self):
+        node = TextNode("This is **bold** text", TextType.TEXT)
+        result = split_nodes_delimiter([node], "**", TextType.BOLD)
+        self.assertEqual(result, [
+            TextNode("This is ", TextType.TEXT),
+            TextNode("bold", TextType.BOLD),
+            TextNode(" text", TextType.TEXT),
+        ])
+
+    def test_italic(self):
+        node = TextNode("This is _italic_ text", TextType.TEXT)
+        result = split_nodes_delimiter([node], "_", TextType.ITALIC)
+        self.assertEqual(result, [
+            TextNode("This is ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" text", TextType.TEXT),
+        ])
+
+    def test_non_text_node_unchanged(self):
+        node = TextNode("already bold", TextType.BOLD)
+        result = split_nodes_delimiter([node], "**", TextType.BOLD)
+        self.assertEqual(result, [TextNode("already bold", TextType.BOLD)])
+
+    def test_multiple_delimiters(self):
+        node = TextNode("a `one` and `two` here", TextType.TEXT)
+        result = split_nodes_delimiter([node], "`", TextType.CODE)
+        self.assertEqual(result, [
+            TextNode("a ", TextType.TEXT),
+            TextNode("one", TextType.CODE),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("two", TextType.CODE),
+            TextNode(" here", TextType.TEXT),
+        ])
+
+    def test_missing_closing_delimiter(self):
+        node = TextNode("this is `broken markdown", TextType.TEXT)
+        with self.assertRaises(ValueError):
+            split_nodes_delimiter([node], "`", TextType.CODE)
+
+    def test_delimiter_at_start(self):
+        node = TextNode("`code` at start", TextType.TEXT)
+        result = split_nodes_delimiter([node], "`", TextType.CODE)
+        self.assertEqual(result, [
+            TextNode("code", TextType.CODE),
+            TextNode(" at start", TextType.TEXT),
+        ])
+
+    def test_chained_calls(self):
+        node = TextNode("**bold** and _italic_", TextType.TEXT)
+        result = split_nodes_delimiter([node], "**", TextType.BOLD)
+        result = split_nodes_delimiter(result, "_", TextType.ITALIC)
+        self.assertEqual(result, [
+            TextNode("bold", TextType.BOLD),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+        ])
 if __name__ == '__main__':
     unittest.main()
