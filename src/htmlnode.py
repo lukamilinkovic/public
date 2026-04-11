@@ -1,3 +1,4 @@
+# htmlnode.py
 class HTMLNode:
     def __init__(self, tag=None, value=None, children=None, props=None):
         self.tag = tag
@@ -6,7 +7,7 @@ class HTMLNode:
         self.props = props
 
     def to_html(self):
-        raise NotImplementedError("subclasses must implement to_html()")
+        raise NotImplementedError("to_html method must be implemented by subclasses")
 
     def props_to_html(self):
         if not self.props:
@@ -14,6 +15,4 @@ class HTMLNode:
         return "".join(f' {k}="{v}"' for k, v in self.props.items())
 
     def __repr__(self):
-        return f"HTMLNode({self.tag}, {self.value}, {self.children}, {self.props})"
-    
-    
+        return f"HTMLNode(tag={self.tag}, value={self.value}, children={self.children}, props={self.props})"
